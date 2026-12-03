@@ -18,8 +18,8 @@ of them.}
 
 \item{param}{Optional \link[Rsamtools:ScanBamParam]{Rsamtools::ScanBamParam} (or a compatible list). Only its
 \code{flag} and \code{mapqFilter} are honoured, applied per read in C++. With the default
-\code{NULL} the filter matches \code{readGAlignments()} (drop only unmapped reads). Note
-that \code{which} (region) restriction is not applied.}
+\code{NULL} the filter matches \code{readGAlignments()} (drop only unmapped reads).
+\code{which} (region) restriction is not applied; setting it gives a warning.}
 
 \item{threads}{Number of OpenMP threads for within-file decoding.}
 
@@ -49,6 +49,14 @@ operations \code{M}, \code{=}, \code{X} and \code{D} contribute to coverage, \co
 and \code{I}/\code{S}/\code{H}/\code{P} are ignored; only unmapped reads (SAM flag \code{0x4}) are
 dropped by default -- secondary, supplementary, duplicate and QC-fail reads are
 counted, exactly as \code{readGAlignments()} does.
+}
+\examples{
+bam <- ompBAM::example_BAM("Unsorted")
+
+# Per-base coverage as an RleList, with no alignments materialised in R
+cov <- bam_coverage(bam, threads = 2)
+cov[1]
+
 }
 \seealso{
 \code{\link[=fragment_sizes]{fragment_sizes()}}, \code{\link[=mapq_dist]{mapq_dist()}}, \code{\link[=bam_read]{bam_read()}}.

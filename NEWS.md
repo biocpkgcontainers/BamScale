@@ -1,3 +1,56 @@
+# BamScale 1.0.1
+
+From Bioconductor 3.25, BamScale is replaced by BamScaleR, which has the same
+functions and arguments. This release brings the bug fixes made in BamScaleR to
+Bioconductor 3.24, and attaching BamScale now prints a message saying so.
+
+## Bug fixes
+
+* `bam_coverage()` and `bam_coverage_bigwig()` no longer allocate memory in
+  proportion to the genome declared in the BAM header (12.6 GB for a 1.4 MB
+  file with a GRCh38 header). Output is unchanged.
+* `param$which` kept only records whose start position lay in a range, so
+  alignments that start before a range and extend into it were missing. It now
+  keeps every alignment that overlaps a range, as `Rsamtools` does (each record
+  once). As in `Rsamtools`, a zero-width range selects nothing, and a range on
+  a sequence that is not in the BAM header is an error. Ranges with missing
+  values, or with an end less than start - 1, are an error.
+* `bam_read(as = "GAlignmentPairs")` could pair the wrong mates when a read had
+  secondary or supplementary alignments. Mates are now matched by
+  `GenomicAlignments::makeGAlignmentPairs()`.
+* `mapq_dist()` no longer counts unmapped reads (at MAPQ 0), and
+  `fragment_sizes()` with `drop_mate_unmapped = TRUE` now also drops them, as
+  `scanBam()` reports `NA` for both.
+* `bam_coverage_bigwig()` opened its output in text mode on Windows, which
+  corrupted the file. It also compressed on every core whatever `threads` was;
+  left a truncated file after a write failure (for example a full disk), or
+  with `parallel = FALSE` could crash R; and crashed R for an output path in a
+  missing or unwritable directory. It now uses `threads`, and these cases are
+  errors (before any work where possible), with any partial file removed.
+* Multi-file calls no longer modify the supplied `BPPARAM`.
+* Linux: a multi-file call with `MulticoreParam` and `threads > 1` could hang
+  once OpenMP threads had been used in the session. With libgomp 9 or later,
+  BamScale now releases the OpenMP runtime's idle threads before each `fork()`.
+* macOS: the package could fail to load (`symbol not found in flat namespace
+  '___kmpc_critical'`) when OpenMP was turned on by the user's own compiler
+  flags. A new `configure` script chooses OpenMP flags that load, or builds
+  without OpenMP. Requesting `threads > 1` on a build without OpenMP now warns
+  once per session. Only C++ code uses OpenMP.
+* A list-form `param` now applies its `flag` entry, which was dropped.
+  Unsupported `ScanBamParam` settings (`tagFilter`, `simpleCigar`,
+  `reverseComplement`, and `which` in the summary functions) now give a warning
+  instead of being ignored.
+* `use.names = TRUE` now names `GAlignments` output even when `what` does not
+  include `"qname"`. Relative input paths are made absolute and `~` is
+  expanded, so `SnowParam` workers started in another directory read the
+  intended files.
+* The `GAlignments` fast path no longer calls the non-exported
+  `S4Vectors:::new2()`, and an invalid object is never returned.
+
+## Documentation
+
+* The vignette's Installation section now explains OpenMP on macOS.
+
 # BamScale 0.99.14
 
 ## New features

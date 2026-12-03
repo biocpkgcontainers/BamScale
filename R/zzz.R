@@ -1,7 +1,7 @@
 #' @keywords internal
 #' @useDynLib BamScale, .registration = TRUE
 #' @import methods
-#' @importFrom BiocParallel bplapply bpnworkers bpworkers bpparam
+#' @importFrom BiocParallel bplapply bpnworkers bpparam
 #' @importFrom BiocGenerics path unlist
 #' @importFrom Rcpp evalCpp
 "_PACKAGE"
@@ -28,4 +28,12 @@
         requireNamespace(pkg, quietly = TRUE)
     }
     invisible()
+}
+
+.onAttach <- function(libname, pkgname) {
+    packageStartupMessage(
+        "BamScale has been renamed BamScaleR. From Bioconductor 3.25, BamScale ",
+        "is replaced by BamScaleR, which has the same functions and arguments: ",
+        "https://bioconductor.org/packages/BamScaleR"
+    )
 }

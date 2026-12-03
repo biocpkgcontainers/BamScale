@@ -19,6 +19,11 @@ knitr::opts_chunk$set(
 
 # Introduction
 
+From Bioconductor 3.25, `BamScale` is replaced by
+[`BamScaleR`](https://bioconductor.org/packages/BamScaleR), which has the
+same functions and arguments. `BamScale` in Bioconductor 3.24 receives bug
+fixes only.
+
 `BamScale` provides multithreaded sequential BAM traversal for
 R/Bioconductor workflows. The package is designed for users who already rely on
 `Rsamtools`, `GenomicAlignments`, and `BiocParallel`, but need faster BAM
@@ -36,9 +41,6 @@ Bioconductor inputs, filtering semantics, and output types.
 
 # Installation
 
-At present, `BamScale` depends on the `ompBAM` engine and is intended for use
-with an OpenMP-capable toolchain.
-
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
@@ -46,6 +48,75 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
 
 BiocManager::install("BamScale")
 ```
+
+## Multithreading and OpenMP
+
+`BamScale` reads each BAM with several threads (the `threads` argument) using
+OpenMP. OpenMP is optional. Without it, every function works and returns the
+same results, but each BAM is read on a single thread. Processing several files
+in parallel through `BPPARAM` (see below) is unaffected. If `threads` greater
+than 1 is requested on a build without OpenMP, `BamScale` warns once per
+session.
+
+- **Linux and Windows.** The standard R toolchains (GCC, and Rtools on Windows)
+  support OpenMP. Nothing extra is needed.
+- **macOS.** Apple's `clang` can compile OpenMP code, but Apple does not ship the
+  OpenMP header (`omp.h`) or runtime library (`libomp`). CRAN's R for macOS
+  ships a `libomp` in `R.home("lib")`, but no header. When `BamScale` is
+  installed from source, its `configure` script tries several compiler and
+  linker settings. For each one it builds a small OpenMP test library and loads
+  it into R, and it uses the first setting that loads. With CRAN's R, the
+  runtime that gets linked is always R's own `libomp`, so only one OpenMP runtime
+  is loaded into the R session. The chosen flags are printed in the installation
+  log. If no setting works, the package is built without OpenMP and the log says
+  why. (If your own compiler flags switch OpenMP on for every package, for
+  example `CPPFLAGS += -Xclang -fopenmp` in `~/.R/Makevars`, a build without
+  OpenMP is not possible; `configure` then stops and says so.)
+
+To enable multithreading on macOS, install the OpenMP files that match your
+Xcode version from <https://mac.r-project.org/openmp/>. Check the Apple clang
+version with `clang --version` in a terminal. For example, for Xcode 16.0 to
+16.2 (Apple clang 1600):
+
+```sh
+curl -O https://mac.r-project.org/openmp/openmp-17.0.6-darwin20-Release.tar.gz
+sudo tar fvxz openmp-17.0.6-darwin20-Release.tar.gz -C /
+```
+
+Use `openmp-16.0.4-darwin20-Release.tar.gz` for Xcode 15 (Apple clang 1500), or
+`openmp-19.1.5-darwin20-Release.tar.gz` for Xcode 16.3 or later (Apple clang
+1700). The tarball installs `omp.h` under `/usr/local/include` and
+`libomp.dylib` under `/usr/local/lib`. A Homebrew installation
+(`brew install libomp`) is also detected.
+
+Then reinstall `BamScale` from source. A plain `BiocManager::install()` would
+skip a package that is already installed, or install the same binary again, so
+ask for a source build explicitly (this needs the Xcode Command Line Tools):
+
+```r
+BiocManager::install("BamScale", type = "source", force = TRUE)
+```
+
+In a source checkout, rebuild with `R CMD INSTALL --preclean .` or
+`devtools::load_all(recompile = TRUE)`, so that objects compiled without OpenMP
+are not reused.
+
+Apple clang 1700 (Xcode 16.3 and later) needs an OpenMP runtime from LLVM 19 or
+later. If the `libomp` bundled with your R is older, `configure` rejects it, the
+package is built without OpenMP, and the installation log explains why.
+
+To bypass the detection, set both flags yourself before installing, for
+example:
+
+```r
+Sys.setenv(
+    BAMSCALE_OPENMP_CXXFLAGS = "-Xclang -fopenmp",
+    BAMSCALE_OPENMP_LIBS = "-lomp"
+)
+BiocManager::install("BamScale", type = "source", force = TRUE)
+```
+
+Setting both variables to `""` builds without OpenMP.
 
 # Basic usage
 

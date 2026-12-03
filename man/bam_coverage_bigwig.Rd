@@ -21,11 +21,13 @@ bam_coverage_bigwig(
 \item{file}{A BAM file path, \link[Rsamtools:BamFile]{Rsamtools::BamFile}, or a vector / \code{BamFileList}
 of them.}
 
-\item{outfile}{Output bigWig path(s); must have the same length as \code{file}.}
+\item{outfile}{Output bigWig path(s); must have the same length as \code{file},
+with no path repeated.}
 
 \item{param}{Optional \link[Rsamtools:ScanBamParam]{Rsamtools::ScanBamParam} (or a compatible list). Only its
 \code{flag} and \code{mapqFilter} are honoured, applied per read in C++. With the default
-\code{NULL} the filter matches \code{readGAlignments()} (drop only unmapped reads).}
+\code{NULL} the filter matches \code{readGAlignments()} (drop only unmapped reads).
+\code{which} (region) restriction is not applied; setting it gives a warning.}
 
 \item{threads}{Number of OpenMP threads for within-file decoding.}
 
@@ -69,6 +71,15 @@ The written values are identical to
 (\code{M}/\code{=}/\code{X}/\code{D} contribute, \code{N} is a gap, \code{I}/\code{S}/\code{H}/\code{P} are ignored; only
 unmapped reads are dropped by default). Coverage values are integers stored as
 the bigWig \code{float} type, which is exact for depths up to \code{2^24}.
+}
+\examples{
+bam <- ompBAM::example_BAM("Unsorted")
+
+# Single pass from BAM to a finished bigWig track
+out <- tempfile(fileext = ".bw")
+bam_coverage_bigwig(bam, out, threads = 2)
+file.exists(out)
+
 }
 \seealso{
 \code{\link[=bam_coverage]{bam_coverage()}} for the in-memory \code{RleList}.

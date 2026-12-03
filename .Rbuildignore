@@ -22,3 +22,5 @@
 ^Rplots\.pdf$
 ^.*\.log$
 ^smoke_report\.html$
+^.*\.tar\.gz$
+^src/Makevars$

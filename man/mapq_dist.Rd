@@ -17,8 +17,11 @@ mapq_dist(
 of them.}
 
 \item{param}{Optional \link[Rsamtools:ScanBamParam]{Rsamtools::ScanBamParam} (or a compatible list). Only
-its \code{flag} and \code{mapqFilter} are honoured, applied per read in C++. Note that
-a non-zero \code{mapqFilter} removes reads below that MAPQ from the distribution.}
+its \code{flag} and \code{mapqFilter} are honoured, applied per read in C++ (other
+settings that would change the result, such as \code{which}, give a warning).
+Note that a non-zero \code{mapqFilter} removes reads below that MAPQ from the
+distribution. Unmapped reads (SAM flag \code{0x4}) have no mapping quality --
+\code{Rsamtools::scanBam()} reports \code{NA} for them -- and are never counted.}
 
 \item{threads}{Number of OpenMP threads for within-file decoding.}
 
@@ -40,6 +43,14 @@ for mapping-quality QC on large BAMs: each thread tallies MAPQ into a private
 256-slot histogram inside the OpenMP region and only the compact
 \verb{(mapq, count)} table crosses back into R (cf. \code{scanBam(what = "mapq")}
 followed by \code{table(mapq)}, which materialises every MAPQ in R first).
+}
+\examples{
+bam <- ompBAM::example_BAM("Unsorted")
+
+# Mapping-quality distribution computed inside the reader
+mq <- mapq_dist(bam, threads = 2)
+head(mq)
+
 }
 \seealso{
 \code{\link[=fragment_sizes]{fragment_sizes()}} for the fragment-size distribution, \code{\link[=bam_count]{bam_count()}}

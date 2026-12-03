@@ -8,13 +8,13 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Multithreaded sequential BAM processing built on top of the ompBAM C++ engine. BamScale provides user-friendly BAM read and scan interfaces designed for compatibility with existing Bioconductor workflows.
+Multithreaded sequential BAM processing built on top of the ompBAM C++ engine. BamScale provides user-friendly BAM read and scan interfaces designed for compatibility with existing Bioconductor workflows. From Bioconductor 3.25, BamScale is replaced by BamScaleR, which has the same functions and arguments.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://cparsania.github.io/BamScale/}
-  \item Report bugs at \url{https://github.com/cparsania/BamScale/issues}
+  \item \url{https://cparsania.github.io/BamScaleR/}
+  \item Report bugs at \url{https://github.com/cparsania/BamScaleR/issues}
 }
 
 }
